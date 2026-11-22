@@ -46,7 +46,7 @@
 name:       Sultan Al-Muqaimi
 role:       DevOps Engineer
 based_in:   Muscat, Oman 🇴🇲
-building:   AI-powered corrosion monitoring for GCC energy sector
+building:   AI-powered Systems
 also:       Backend engineer · Freelance dev
 mission:    Build things that matter. Be seen for the work.
 ```
