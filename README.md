@@ -27,16 +27,33 @@ I'm **Sultan**, a software and DevOps engineer based in **Muscat, Oman**. I buil
 ### Featured projects
 
 <!-- projects:start -->
-[Explore my portfolio ↗](https://sultanbuilds.vercel.app/)  ·  [Browse public repositories ↗](https://github.com/SultanMuqimi?tab=repositories)
+**[Forge](https://github.com/SultanMuqimi/Forge)**  
+Build any app with Claude &#8212; interview&#45;driven AI architect that generates Claude Code prompts&#44; session by session&#44; from idea to shipped pr&#8230;
+
+**[BigData-TrafficAccident-MapReduce](https://github.com/SultanMuqimi/BigData-TrafficAccident-MapReduce)** · Java  
+this is a mini project created during studying Programming for BigData
+
+**[heroui](https://github.com/SultanMuqimi/heroui)** · TypeScript  
+&#128640; Beautiful&#44; fast and modern React UI library&#46; &#40;Previously NextUI&#41;
+
+[All repositories ↗](https://github.com/SultanMuqimi?tab=repositories) · [Portfolio ↗](https://sultanbuilds.vercel.app/)
 <!-- projects:end -->
 
 ### GitHub statistics
 
 <!-- stats:start -->
-![Stars](https://img.shields.io/github/stars/SultanMuqimi?color=805337&labelColor=242C35&label=Stars&style=flat) ![Followers](https://img.shields.io/github/followers/SultanMuqimi?color=805337&labelColor=242C35&label=Followers&style=flat)
+| Public repos | Followers | Commits | Pull requests | Issues opened |
+| :---: | :---: | :---: | :---: | :---: |
+| **31** | **20** | **73** | **12** | **1** |
+
+<sub>Commits, pull requests and issues cover the last 12 months.</sub>
 <!-- stats:end -->
 
 <!-- snake:start -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/night.svg">
+  <img width="100%" alt="An amber snake tracing my GitHub contributions" src="./assets/snake.svg">
+</picture>
 <!-- snake:end -->
 
 ---
