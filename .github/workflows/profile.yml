@@ -1,0 +1,43 @@
+name: Refresh profile
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/profile.yml'
+      - '.github/profile.py'
+      - 'README.md'
+  schedule:
+    - cron: '17 2 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: refresh-profile
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Platane/snk/svg-only@v3
+        continue-on-error: true
+        with:
+          github_user_name: SultanMuqimi
+          outputs: |
+            assets/snake.svg?color_snake=#cf7738&color_dots=#e5dcd0,#edbd80,#c5874e,#935730,#523524
+            assets/night.svg?color_snake=#ffdf9f&color_dots=#28313b,#584132,#92613e,#c58950,#f5bb70
+      - run: python3 .github/profile.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Publish changed files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          for path in assets/snake.svg assets/night.svg; do
+            if test -s "$path"; then git add "$path"; fi
+          done
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh public projects and GitHub activity"
+          git push
