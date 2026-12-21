@@ -30,9 +30,11 @@ I'm **Sultan**, a software and DevOps engineer based in **Muscat, Oman**. I buil
 <!-- stats:start -->
 | Public repos | Followers | Commits | Pull requests | Issues opened |
 | :---: | :---: | :---: | :---: | :---: |
-| **31** | **20** | **73** | **12** | **1** |
+| **31** | **20** | **74** | **12** | **1** |
 
-<sub>Activity over the past year</sub>
+<sub>Weekly contributions · 21 Dec 2025 – 21 Dec 2026</sub>
+
+<img src="./assets/activity.svg" width="100%" alt="Weekly GitHub contributions over the past year">
 <!-- stats:end -->
 
 ---
