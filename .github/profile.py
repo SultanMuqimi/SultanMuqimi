@@ -1,67 +1,55 @@
-"""Refresh only the marked regions, using public GitHub data."""
+"""Refresh the profile statistics and weekly activity chart."""
 import json
 import subprocess
-import re
+from datetime import date
 from pathlib import Path
 
 query = """
 query {
-  user(login:"SultanMuqimi") {
+  user(login: "SultanMuqimi") {
     followers { totalCount }
+    repositories(first: 1, privacy: PUBLIC, ownerAffiliations: [OWNER]) { totalCount }
     contributionsCollection {
+      startedAt endedAt
       totalCommitContributions totalPullRequestContributions totalIssueContributions
-    }
-    pinnedItems(first:6, types:[REPOSITORY]) {
-      nodes { ... on Repository { name url isPrivate description primaryLanguage { name } } }
-    }
-    repositories(first:40, privacy:PUBLIC, ownerAffiliations:[OWNER],
-                 orderBy:{field:PUSHED_AT, direction:DESC}) {
-      totalCount
-      nodes { name url isPrivate isFork isArchived description primaryLanguage { name } }
+      contributionCalendar {
+        weeks { contributionDays { contributionCount } }
+      }
     }
   }
 }"""
-result = subprocess.check_output(['gh','api','graphql','-f','query='+query])
-user = json.loads(result)['data']['user']
-file = Path('README.md')
-doc = file.read_text()
+result = subprocess.check_output(["gh", "api", "graphql", "-f", "query=" + query])
+user = json.loads(result)["data"]["user"]
+activity = user["contributionsCollection"]
+weeks = activity["contributionCalendar"]["weeks"]
+counts = [sum(day["contributionCount"] for day in week["contributionDays"]) for week in weeks]
+peak = max(1, max(counts))
+width = 18 * len(counts)
+chart = [
+    f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} 88">',
+    '  <defs><linearGradient id="bars" x2="0" y2="1">',
+    '    <stop stop-color="#edb777"/><stop offset="1" stop-color="#b46841"/>',
+    '  </linearGradient></defs>',
+]
+for i, count in enumerate(counts):
+    height = max(4, round(80 * count / peak)) if count else 2
+    fill = "url(#bars)" if count else "#80919e"
+    chart.append(f'  <rect x="{18*i+2}" y="{84-height}" width="14" height="{height}" rx="2" fill="{fill}"/>')
+chart.append("</svg>")
+Path("assets/activity.svg").write_text("\n".join(chart) + "\n", encoding="utf-8")
 
-def replace(key, body):
-    global doc
-    start, end = (f'<!-- {key}:{s} -->' for s in ('start','end'))
-    if start in doc and end in doc:
-        doc = doc.split(start)[0] + start + '\n' + body + '\n' + end + doc.split(end)[1]
-
-def escape(value):
-    return re.sub(r'([^\w ])', lambda m: '&#%d;' % ord(m.group()), ' '.join(value.split()))
-
-repos = user['repositories']
-items = []
-seen = set()
-for repo in user['pinnedItems']['nodes'] + repos['nodes']:
-    name, url = repo['name'], repo['url']
-    desc = repo['description'] or ''
-    if (repo['isPrivate'] or repo.get('isFork') or repo.get('isArchived')
-        or url in seen or name.lower() in ('sultanmuqimi','.github')
-        or re.search(r'mvsx|qias[.]tech|mlops',name+' '+desc,re.I)):
-        continue
-    seen.add(url)
-    lang = (repo['primaryLanguage'] or {}).get('name','')
-    title = f'**[{name}]({url})**' + (' · '+escape(lang) if lang else '')
-    items.append(title + ('  \n'+escape(desc[:137]+'…' if len(desc)>140 else desc) if desc else ''))
-    if len(items) == 3:
-        break
-items.append('[All repositories ↗](https://github.com/SultanMuqimi?tab=repositories) · [Portfolio ↗](https://sultanbuilds.vercel.app/)')
-replace('projects','\n\n'.join(items))
-c = user['contributionsCollection']
-replace('stats',f"""| Public repos | Followers | Commits | Pull requests | Issues opened |
+start, end = [date.fromisoformat(activity[key][:10]) for key in ("startedAt", "endedAt")]
+readme = Path("README.md")
+doc = readme.read_text(encoding="utf-8")
+before, rest = doc.split("<!-- stats:start -->")
+_, after = rest.split("<!-- stats:end -->")
+stats = f"""<!-- stats:start -->
+| Public repos | Followers | Commits | Pull requests | Issues opened |
 | :---: | :---: | :---: | :---: | :---: |
-| **{repos['totalCount']}** | **{user['followers']['totalCount']}** | **{c['totalCommitContributions']}** | **{c['totalPullRequestContributions']}** | **{c['totalIssueContributions']}** |
+| **{user['repositories']['totalCount']}** | **{user['followers']['totalCount']}** | **{activity['totalCommitContributions']}** | **{activity['totalPullRequestContributions']}** | **{activity['totalIssueContributions']}** |
 
-<sub>Commits, pull requests and issues cover the last 12 months.</sub>""")
-if all(Path('assets',f).is_file() for f in ['snake.svg','night.svg']):
-    replace('snake','''<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/night.svg">
-  <img width="100%" alt="An amber snake tracing my GitHub contributions" src="./assets/snake.svg">
-</picture>''')
-file.write_text(doc)
+<sub>Weekly contributions · {start:%d %b %Y} – {end:%d %b %Y}</sub>
+
+<img src="./assets/activity.svg" width="100%" alt="Weekly GitHub contributions over the past year">
+<!-- stats:end -->"""
+readme.write_text(before + stats + after, encoding="utf-8")
