@@ -25,18 +25,5 @@ I'm **Sultan**, a software and DevOps engineer based in **Muscat, Oman**. I buil
 | **Delivery** | Docker · Kubernetes · GitHub Actions · CI/CD |
 | **Networking** | TCP/IP · DNS · Routing · VPNs · Load balancing |
 
-### GitHub statistics
-
-<!-- stats:start -->
-| Public repos | Followers | Commits | Pull requests | Issues opened |
-| :---: | :---: | :---: | :---: | :---: |
-| **31** | **20** | **74** | **12** | **1** |
-
-<sub>Weekly contributions · 21 Dec 2025 – 21 Dec 2026</sub>
-
-<img src="./assets/activity.svg" width="100%" alt="Weekly GitHub contributions over the past year">
-<!-- stats:end -->
-
----
 
 <p align="center"><i>“Good engineering is quiet. The right system does its job so well you forget it's there.”</i></p>
